@@ -364,6 +364,23 @@ test('timer reminder: asked on the nursing page (not on home), turning it on sho
 });
 
 
+test('feedback request (reminder news): also shown to someone who already sent feedback, once', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  await page.addInitScript(() => { try { localStorage.setItem('gp-fb', JSON.stringify({ done: true, at: Date.now() })); } catch (e) {} });
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_VETERAN }));
+  await page.goto('/#home');
+  const card = page.locator('.fb-home:not(.partner-home)');
+  await expect(card).toBeVisible();
+  await card.locator('[data-act="fbopen"]').click();
+  await expect(page).toHaveURL(/#feedback/);
+  await expect(page.locator('#view')).toContainText('שליחה');
+  await page.evaluate(() => { location.hash = '#home'; });
+  await page.waitForTimeout(400);
+  await expect(page.locator('.fb-home:not(.partner-home)')).toHaveCount(0);
+  await expectNoErrors(page, errors, 'feedback news');
+});
+
+
 test('feedback request: shown once more to active users even after earlier closes, gone after X', async ({ page }) => {
   const errors = await setup(page, { fresh: false });
   await page.addInitScript(() => { try { localStorage.setItem('gp-fb', JSON.stringify({ closed: 2, at: Date.now() })); } catch (e) {} });
@@ -371,7 +388,8 @@ test('feedback request: shown once more to active users even after earlier close
   await page.goto('/#home');
   const card = page.locator('.fb-home:not(.partner-home)');
   await expect(card).toBeVisible();
-  await expect(card).toContainText('המשוב שלך חשוב לי');
+  await expect(card).toContainText('הוספנו תזכורת הנקה');
+  await expect(card.locator('[data-act="fbopen"]')).toHaveText('למשוב');
   await page.locator('[data-act="fbclose"]').click();
   await expect(card).toHaveCount(0);
   await page.reload();
