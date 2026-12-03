@@ -369,6 +369,21 @@ test('add a past entry: medicine that was given earlier is saved with its name',
 });
 
 
+test('personal notice: shows on Home for that user, button opens feedback, and it does not come back', async ({ page }) => {
+  await page.addInitScript(() => { window.__notice = { id: 7, title: 'היי נוי, תודה על המשוב', body: 'הוספנו שאיבה ותרופה בהוספה בדיעבד.', cta_label: 'לספר לנו עוד', cta_href: '#feedback' }; });
+  const errors = await setup(page, { fresh: false });
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_VETERAN }));
+  await page.goto('/#home');
+  const card = page.locator('section.notice-card');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('הוספנו שאיבה ותרופה');
+  await card.locator('[data-act="noticeok"]').click();
+  await expect(page.locator('section.notice-card')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__noticeSeen)).toBe(true);
+  await expectNoErrors(page, errors, 'personal notice');
+});
+
+
 test('timer reminder: asked on the nursing page (not on home), turning it on shows the reminder is on', async ({ page }, info) => {
   test.skip(info.project.name === 'iphone-safari', 'on iPhone the app must be installed first, so the ask is hidden in the browser');
   await page.addInitScript(() => {

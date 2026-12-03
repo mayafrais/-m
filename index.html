@@ -393,6 +393,9 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--l
 .tb-clock{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
 .tb-btn{min-height:56px;font-size:1.1rem}
 .tb-hint{margin:0;text-align:center;opacity:.85}
+.notice-card{background:var(--dawn-soft);color:var(--dawn-text);border:2px solid var(--dawn-text);gap:10px}
+.nc-t{margin:0;font-size:1.2rem}
+.nc-b{margin:0;white-space:pre-line}
 .push-card{background:var(--dawn-soft);color:var(--dawn-text);border:2px solid var(--dawn-text);gap:10px;align-items:center;text-align:center}
 .pc-top{display:flex;align-items:center;justify-content:center;gap:10px}
 .pc-ic{font-size:1.8rem}
@@ -631,7 +634,8 @@ const Store={sb:null,fid:null,channel:null,timer:{},
   this.channel=ch; render();
  },
  soon(what){ clearTimeout(this.timer[what]); this.timer[what]=setTimeout(()=>this['load_'+what](),150); },
- async refetchAll(){ await Pend.flush(); await Promise.all([this.load_family(),this.load_events(),this.load_meds(),this.load_members()]); },
+ async refetchAll(){ await Pend.flush(); await Promise.all([this.load_family(),this.load_events(),this.load_meds(),this.load_members(),this.load_notice()]); },
+ async load_notice(){ try{ const r=await this.sb.from('user_notices').select('id,title,body,cta_label,cta_href').is('seen_at',null).order('created_at').limit(1); const n=r&&r.data&&r.data[0]; const id=n?n.id:null, cur=S.notice?S.notice.id:null; if(id!==cur){ S.notice=n||null; render(); } }catch(e){} },
  async load_family(){ const {data}=await this.sb.from('families').select('state,invite_code').eq('id',this.fid).maybeSingle(); if(data){ const s=data.state||{}; S.family={babies:s.babies||[],active:s.active||{},sleep:s.sleep||{},milestones:s.milestones||{},allergens:s.allergens||{},prefs:s.prefs||{}}; Pend.patches().forEach(p=>{ S.family=deepMerge(S.family,p); }); S.invite=data.invite_code; render(); } },
  async load_events(){ const {data}=await this.sb.from('events').select('id,baby,type,t,data,by_user').eq('family_id',this.fid).order('t',{ascending:false}).limit(3000); if(data){ S.events=data.map(r=>Object.assign({},r.data||{},{id:r.id,baby:r.baby,type:r.type,t:Number(r.t),by:r.by_user})); { const have=new Set(S.events.map(e=>e.id)); Pend.events().forEach(w=>{ if(!have.has(w.id)) S.events.push(Object.assign({},w.data||{},{id:'tmp'+w.id,pid:w.id,baby:w.baby,type:w.type,t:Number(w.t),by:S.me})); }); S.events.sort((a,b)=>b.t-a.t); } const known=new Set(S.members.map(m=>m.user_id)); if(S.events.some(e=>e.by&&!known.has(e.by))) this.load_members(); render(); } },
  async load_meds(){ const {data}=await this.sb.from('meds').select('id,baby,name,note').eq('family_id',this.fid).order('created_at'); if(data){ S.meds=data; render(); } },
@@ -1484,6 +1488,10 @@ function timerBars(b){
  if(act) h+=bar('feed',X.feed,'data-timer-hf',act.start,'finish',X.done,'🤱',60*60000);
  return h;
 }
+const NT_OK={he:'הבנתי, תודה',en:'Got it, thanks',ar:'فهمت، شكرًا'};
+function noticeCard(){ const n=S.notice; if(!n||S.mode!=='db') return '';
+ return '<section class="card notice-card" aria-label="'+esc(n.title)+'"><h2 class="nc-t">'+esc(n.title)+'</h2><p class="nc-b">'+esc(n.body)+'</p>'+(n.cta_label&&n.cta_href?'<button type="button" class="btn block" data-act="noticego" data-href="'+esc(n.cta_href)+'">'+esc(n.cta_label)+'</button>':'')+'<button type="button" class="btn ghost block" data-act="noticeok">'+esc(NT_OK[S.lang]||NT_OK.he)+'</button></section>'; }
+function noticeSeen(){ const n=S.notice; if(!n) return; S.notice=null; try{ Promise.resolve(Store.sb.from('user_notices').update({seen_at:new Date().toISOString()}).eq('id',n.id)).then(()=>{},()=>{}); }catch(e){} }
 function viewHome(){
  const L=t(), H=HT[S.lang]||HT.he, b=baby(); if(!b) return viewSetup();
  const X=DX[S.lang]||DX.he, days=ageWeeks(b);
@@ -1497,7 +1505,7 @@ function viewHome(){
  const tile=(href,ic,tt,sub,cls,extra)=>'<a class="opt'+(cls||'')+'" href="#'+href+'" style="text-decoration:none"><span class="opt-ic">'+ic+'</span><span class="opt-tx"><span class="opt-t">'+esc(tt)+'</span><span class="opt-h">'+esc(sub)+'</span>'+(extra?'<span class="small" style="font-weight:600">'+esc(extra)+'</span>':'')+'</span>'+chev+'</a>';
  const soon='<div class="opt" style="opacity:.7" aria-disabled="true"><span class="opt-ic">'+IC.comm+'</span><span class="opt-tx"><span class="opt-t">'+esc(H.community[0])+'</span><span class="opt-h">'+esc(H.community[1])+'</span></span><span class="badge">'+esc(L.soon)+'</span></div>';
  return '<header class="section" style="gap:14px"><div class="between"><div class="section" style="gap:2px"><h1>'+esc(H.hello)+'</h1><p class="muted small">'+esc(H.ageLine(b.name,age))+'</p></div>'+statusPill()+'</div>'+babySwitch()+'</header>'+
- timerBars(b)+homeDayCard(b)+firstStepCard()+(installHomeCard()||partnerCard()||feedbackCard())+'<nav class="section" style="gap:12px" aria-label="'+esc(H.menu)+'"><h2 class="sr">'+esc(H.menu)+'</h2>'+
+ noticeCard()+timerBars(b)+homeDayCard(b)+firstStepCard()+(installHomeCard()||partnerCard()||feedbackCard())+'<nav class="section" style="gap:12px" aria-label="'+esc(H.menu)+'"><h2 class="sr">'+esc(H.menu)+'</h2>'+
   tile('today',IC.today,H.feeding[0],H.feeding[1],' primary',feedSub)+
   tile('foods',IC.foods,H.foods[0],H.foods[1],'',tastedN?H.tasted(tastedN):'')+
   tile('routine',IC.dev,S.lang==='he'?'סדר יום ושינה':S.lang==='ar'?'الروتين اليومي والنوم':'Daily routine & sleep',S.lang==='he'?'דוגמאות לפי גיל, תנומות, טקס ערב והרגעה':S.lang==='ar'?'أمثلة حسب العمر، القيلولة وروتين المساء':'Examples by age, naps and bedtime','')+
@@ -2470,6 +2478,8 @@ document.addEventListener('click',e=>{
  if(a==='addbaby'){ const bs=(S.family.babies||[]).slice(); bs.push({id:'b'+uid(),name:L.babyName+' '+(bs.length+1)}); Store.fam({babies:bs}); render(); return; }
  if(a==='rmbaby'){ const bs=(S.family.babies||[]).filter(x=>x.id!==el.dataset.id); Store.fam({babies:bs}); render(); return; }
  if(!b) return;
+ if(a==='noticeok'){ noticeSeen(); render(); return; }
+ if(a==='noticego'){ const h=el.dataset.href||''; noticeSeen(); if(/^#[a-z]{2,20}$/.test(h)) location.hash=h; render(); return; }
  if(a==='pushon'){ const X=TB[S.lang]||TB.he; Push.enable().then(ok=>{ if(ok){ const cur=(S.family.active||{})[b.id]; if(cur) Push.schedule(b.id,cur.start); say(X.pDone); } else say(X.pFail); render(); }); return; }
  if(a==='pushno'){ ls.set('gp-push-no',true); render(); return; }
  if(a==='pushoff'){ Push.disable().then(()=>render()); return; }

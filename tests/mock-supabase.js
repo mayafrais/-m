@@ -11,13 +11,13 @@
  const merge=(a,b)=>{const r=Object.assign({},a);for(const k in b){const v=b[k];r[k]=(v&&typeof v==='object'&&!Array.isArray(v)&&r[k]&&typeof r[k]==='object')?merge(r[k],v):v;}return r;};
  function q(table){
   const st={table,filters:[]};
-  const api={select(){return api},eq(){return api},order(){return api},limit(){return api},
+  const api={select(){return api},eq(){return api},is(){return api},order(){return api},limit(){return api},
    maybeSingle(){ return Promise.resolve({data:table==='families'?{state,invite_code:'123456'}:null}); },
    insert(row){ if(table==='feedback'){ (window.__fb=window.__fb||[]).push(row); } if(table==='events'&&window.__failIns){ return Promise.resolve({error:{message:'Failed to fetch'}}); } if(table==='events'){ events.unshift({id:'e'+(nextId++),baby:row.baby,type:row.type,t:row.t,data:row.data,by_user:'u1'}); } return Promise.resolve({error:null}); },
-   update(row){ window.__upd=row; const c={eq(){return c},then(r){return Promise.resolve({error:null}).then(r)}}; return c; },
+   update(row){ window.__upd=row; if(table==='user_notices') window.__noticeSeen=true; const c={eq(){return c},then(r){return Promise.resolve({error:null}).then(r)}}; return c; },
    delete(){ return {eq(_,id){ events=events.filter(e=>e.id!==id); return Promise.resolve({error:null}); }}; },
    then(res){ let data=[]; if(table==='family_members') data=[{family_id:'f1',user_id:'u1',display_name:'אמא'},{family_id:'f1',user_id:'u2',display_name:'אבא'}];
-     if(table==='events') data=events; if(table==='meds') data=(typeof window!=='undefined'&&window.__meds)||[]; return Promise.resolve({data,error:null}).then(res); }};
+     if(table==='events') data=events; if(table==='meds') data=(typeof window!=='undefined'&&window.__meds)||[]; if(table==='user_notices') data=(typeof window!=='undefined'&&window.__notice&&!window.__noticeSeen)?[window.__notice]:[]; return Promise.resolve({data,error:null}).then(res); }};
   return api;
  }
  window.supabase={createClient(){ return {
