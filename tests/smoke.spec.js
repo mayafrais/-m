@@ -334,6 +334,41 @@ test('forgotten timer: "I finished earlier" lets her pick how long ago, and save
 });
 
 
+test('add a past entry: pumping can be added after the fact, and medicine asks which one (or links to add one)', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_EMPTY }));
+  await page.goto('/#today');
+  await page.locator('[data-act="past"]').click();
+  const sheet = page.locator('#sheet-root');
+  await sheet.locator('[data-sh="type"][data-v="pump"]').click();
+  await expect(sheet.locator('.stepper output')).toContainText('60');
+  await sheet.locator('[data-sh="ml"][data-v="10"]').click();
+  await sheet.locator('[data-sh="save"]').click();
+  await expect(page.locator('#view')).toContainText('שאיבה');
+  await page.locator('[data-act="past"]').click();
+  await page.locator('#sheet-root [data-sh="type"][data-v="med"]').click();
+  await expect(page.locator('#sheet-root a[href="#meds"]')).toBeVisible();
+  await page.locator('#sheet-root [data-sh="save"]').click();
+  await expect(page.locator('#sheet-root')).not.toBeEmpty();
+  await expectNoErrors(page, errors, 'past pump and medicine');
+});
+
+
+test('add a past entry: medicine that was given earlier is saved with its name', async ({ page }) => {
+  await page.addInitScript(() => { window.__meds = [{ id: 'm1', baby: null, name: 'ויטמין D' }]; });
+  const errors = await setup(page, { fresh: false });
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_EMPTY }));
+  await page.goto('/#today');
+  await page.locator('[data-act="past"]').click();
+  await page.locator('#sheet-root [data-sh="type"][data-v="med"]').click();
+  await expect(page.locator('#sheet-root [data-sh="medId"]')).toHaveCount(1);
+  await page.locator('#sheet-root [data-sh="save"]').click();
+  await expect(page.locator('#sheet-root')).toBeEmpty();
+  await expect(page.locator('#view')).toContainText('ויטמין D');
+  await expectNoErrors(page, errors, 'past medicine');
+});
+
+
 test('timer reminder: asked on the nursing page (not on home), turning it on shows the reminder is on', async ({ page }, info) => {
   test.skip(info.project.name === 'iphone-safari', 'on iPhone the app must be installed first, so the ask is hidden in the browser');
   await page.addInitScript(() => {

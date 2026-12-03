@@ -17,7 +17,7 @@
    update(row){ window.__upd=row; const c={eq(){return c},then(r){return Promise.resolve({error:null}).then(r)}}; return c; },
    delete(){ return {eq(_,id){ events=events.filter(e=>e.id!==id); return Promise.resolve({error:null}); }}; },
    then(res){ let data=[]; if(table==='family_members') data=[{family_id:'f1',user_id:'u1',display_name:'אמא'},{family_id:'f1',user_id:'u2',display_name:'אבא'}];
-     if(table==='events') data=events; if(table==='meds') data=[]; return Promise.resolve({data,error:null}).then(res); }};
+     if(table==='events') data=events; if(table==='meds') data=(typeof window!=='undefined'&&window.__meds)||[]; return Promise.resolve({data,error:null}).then(res); }};
   return api;
  }
  window.supabase={createClient(){ return {

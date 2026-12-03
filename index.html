@@ -439,7 +439,7 @@ const T = {
   ev:{feed:'הנקה',bottle:'בקבוק',pump:'שאיבה',diaper:'חיתול',sleep:'שינה',med:'תרופה'},
   kinds:{wet:'רטוב',dirty:'מלוכלך',both:'רטוב ומלוכלך'},min:'דק׳',ml:'מ״ל',you:'את/ה',partner:'בן/בת הזוג',
   synced:'מסונכרן',local:'שמור רק במכשיר הזה',connecting:'מתחבר…',
-  addPast:'הוספה בדיעבד',what:'מה קרה?',when:'מתי זה התחיל?',ago15:'לפני 15 דק׳',ago30:'לפני 30 דק׳',ago60:'לפני שעה',exact:'או שעה מדויקת',
+  addPast:'הוספה בדיעבד',medWhich:'איזו תרופה?',medNone:'עוד לא הוספת תרופה או ויטמין.',medAdd:'להוספה במסך תרופות',what:'מה קרה?',when:'מתי זה התחיל?',ago15:'לפני 15 דק׳',ago30:'לפני 30 דק׳',ago60:'לפני שעה',exact:'או שעה מדויקת',
   whichSide:'איזה צד?',howLong:'כמה זמן?',howMuch:'כמה?',whichKind:'איזה חיתול?',save:'שמירה',cancel:'ביטול',saved:'נשמר',savedBoth:'נשמר, ומעודכן אצל כל מי שמחובר',
   less5:'פחות 5',more5:'עוד 5',less10:'פחות 10',more10:'עוד 10',
   bottleTitle:'בקבוק',pumpTitle:'שאיבה',diaperTitle:'חיתול',
@@ -478,7 +478,7 @@ const T = {
   ev:{feed:'Feed',bottle:'Bottle',pump:'Pump',diaper:'Diaper',sleep:'Sleep',med:'Medicine'},
   kinds:{wet:'Wet',dirty:'Dirty',both:'Wet and dirty'},min:'min',ml:'ml',you:'You',partner:'Partner',
   synced:'Synced',local:'Saved on this device only',connecting:'Connecting…',
-  addPast:'Add a past entry',what:'What happened?',when:'When did it start?',ago15:'15 min ago',ago30:'30 min ago',ago60:'1 hour ago',exact:'Or exact time',
+  addPast:'Add a past entry',medWhich:'Which medicine?',medNone:'No medicine or vitamin added yet.',medAdd:'Add one on the medicines screen',what:'What happened?',when:'When did it start?',ago15:'15 min ago',ago30:'30 min ago',ago60:'1 hour ago',exact:'Or exact time',
   whichSide:'Which side?',howLong:'How long?',howMuch:'How much?',whichKind:'Which kind?',save:'Save',cancel:'Cancel',saved:'Saved',savedBoth:'Saved and updated for everyone connected',
   less5:'5 less',more5:'5 more',less10:'10 less',more10:'10 more',
   bottleTitle:'Bottle',pumpTitle:'Pump',diaperTitle:'Diaper',
@@ -517,7 +517,7 @@ const T = {
   ev:{feed:'رضعة',bottle:'زجاجة',pump:'شفط',diaper:'حفاض',sleep:'نوم',med:'دواء'},
   kinds:{wet:'مبلل',dirty:'متسخ',both:'مبلل ومتسخ'},min:'د',ml:'مل',you:'أنتِ',partner:'الشريك',
   synced:'متزامن',local:'محفوظ على هذا الجهاز فقط',connecting:'جارٍ الاتصال…',
-  addPast:'إضافة تسجيل سابق',what:'ماذا حدث؟',when:'متى بدأ؟',ago15:'قبل 15 د',ago30:'قبل 30 د',ago60:'قبل ساعة',exact:'أو وقت محدد',
+  addPast:'إضافة تسجيل سابق',medWhich:'أي دواء؟',medNone:'لم تضيفي دواءً أو فيتامينًا بعد.',medAdd:'أضيفي واحدًا في شاشة الأدوية',what:'ماذا حدث؟',when:'متى بدأ؟',ago15:'قبل 15 د',ago30:'قبل 30 د',ago60:'قبل ساعة',exact:'أو وقت محدد',
   whichSide:'أي جهة؟',howLong:'كم من الوقت؟',howMuch:'كم؟',whichKind:'أي نوع؟',save:'حفظ',cancel:'إلغاء',saved:'تم الحفظ',savedBoth:'تم الحفظ والتحديث لدى كل المتصلين',
   less5:'أقل 5',more5:'أكثر 5',less10:'أقل 10',more10:'أكثر 10',
   bottleTitle:'زجاجة',pumpTitle:'شفط',diaperTitle:'حفاض',
@@ -2382,11 +2382,13 @@ function drawSheet(){
  const chips=(name,opts,val)=>'<div class="chips">'+opts.map(o=>'<button type="button" class="chip" data-sh="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(String(val)===String(o[0]))+'">'+esc(o[1])+'</button>').join('')+'</div>';
  let body='';
  const title=sheet.mode==='friends'?(SF[S.lang]||SF.he).title:sheet.mode==='share'?L.shareTitle:sheet.mode==='taste'?(FT[S.lang]||FT.he).logTitle(fname(sheet.food)):sheet.mode==='past'?L.addPast:sheet.type==='bottle'?L.bottleTitle:sheet.type==='pump'?L.pumpTitle:L.diaperTitle;
- if(sheet.mode==='past') body+='<fieldset><legend>'+esc(L.what)+'</legend>'+chips('type',[['feed',L.ev.feed],['bottle',L.ev.bottle],['diaper',L.ev.diaper],['sleep',L.ev.sleep]],sheet.type)+'</fieldset>'+
+ if(sheet.mode==='past') body+='<fieldset><legend>'+esc(L.what)+'</legend>'+chips('type',[['feed',L.ev.feed],['bottle',L.ev.bottle],['pump',L.ev.pump],['diaper',L.ev.diaper],['sleep',L.ev.sleep],['med',L.ev.med]],sheet.type)+'</fieldset>'+
   '<fieldset><legend>'+esc(L.when)+'</legend>'+chips('when',[[15,L.ago15],[30,L.ago30],[60,L.ago60]],sheet.when)+'<label class="field" for="sh-time" style="font-weight:400">'+esc(L.exact)+'<input id="sh-time" type="time" dir="ltr" value="'+esc(sheet.exact||'')+'"></label></fieldset>';
  if(sheet.type==='feed') body+='<fieldset><legend>'+esc(L.whichSide)+'</legend><div dir="ltr">'+chips('side',[['L',L.left],['B',L.both],['R',L.right]],sheet.side)+'</div></fieldset>';
  if(sheet.type==='feed'||sheet.type==='sleep') body+='<fieldset><legend>'+esc(L.howLong)+'</legend><div class="stepper"><button type="button" data-sh="mins" data-v="-5" aria-label="'+esc(L.less5)+'">−</button><output aria-live="polite">'+sheet.mins+' '+esc(L.min)+'</output><button type="button" data-sh="mins" data-v="5" aria-label="'+esc(L.more5)+'">+</button></div></fieldset>';
  if(sheet.type==='bottle'||sheet.type==='pump') body+='<fieldset><legend>'+esc(L.howMuch)+'</legend><div class="stepper"><button type="button" data-sh="ml" data-v="-10" aria-label="'+esc(L.less10)+'">−</button><output aria-live="polite">'+sheet.ml+' '+esc(L.ml)+'</output><button type="button" data-sh="ml" data-v="10" aria-label="'+esc(L.more10)+'">+</button></div></fieldset>';
+ if(sheet.type==='med'&&sheet.mode==='past'){ const bb=baby(), ms=S.meds.filter(m=>!m.baby||!bb||m.baby===bb.id); if(!sheet.medId&&ms.length===1) sheet.medId=ms[0].id;
+  body+='<fieldset><legend>'+esc(L.medWhich||'איזו תרופה?')+'</legend>'+(ms.length?chips('medId',ms.map(m=>[m.id,m.name]),sheet.medId):'<p class="small muted">'+esc(L.medNone||'עוד לא הוספת תרופה או ויטמין.')+'</p><a class="link" href="#meds" data-sh="cancel">'+esc(L.medAdd||'להוספה במסך תרופות')+'</a>')+'</fieldset>'; }
  if(sheet.mode==='taste') body+=tasteSheetBody();
  if(sheet.mode==='share'){ const b=baby(); const msg=L.shareMsg(b?b.name:'')+inviteLink()+'\n'+at().shareCode(S.invite||''); body+='<div class="card" style="align-items:center;gap:4px"><span class="small muted">'+esc(at().codeLabel)+'</span><span dir="ltr" style="font-size:2rem;font-weight:700;letter-spacing:6px;font-variant-numeric:tabular-nums">'+esc(S.invite||'')+'</span></div>'; body+='<p>'+esc(at().inviteText)+'</p><a class="btn block" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">'+esc(L.whatsapp)+'</a><button type="button" class="btn ghost block" data-sh="copy">'+esc(sheet.copied?L.copied:L.copy)+'</button><p id="share-url" dir="ltr" class="small" style="user-select:all;word-break:break-all;padding:10px 12px;border-radius:12px;background:var(--surface)">'+esc(inviteLink())+'</p>'; }
  if(sheet.mode==='friends'){ const X=SF[S.lang]||SF.he, sh=shareInfo(sheet.kind); body+='<div class="card" style="gap:6px"><span class="small muted">'+esc(X.preview)+'</span><p style="line-height:1.6;white-space:pre-line">'+esc(sh.text)+'</p><p dir="ltr" class="small" style="word-break:break-all;color:var(--dusk)" id="share-url">'+esc(sh.url)+'</p></div><a class="btn block" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/?text='+encodeURIComponent(sh.full)+'" target="_blank" rel="noopener">'+esc(L.whatsapp)+'</a><button type="button" class="btn ghost block" data-sh="copyfull">'+esc(sheet.copied?L.copied:L.copy)+'</button>'+(navigator.share?'<button type="button" class="btn ghost block" data-sh="native">'+esc(X.more)+'</button>':'')+'<p class="small muted">'+esc(X.note)+'</p>'; }
@@ -2427,6 +2429,7 @@ function saveSheet(){
  if(sheet.type==='sleep'){ev.mins=sheet.mins;}
  if(sheet.type==='bottle'||sheet.type==='pump'){ev.ml=sheet.ml;}
  if(sheet.type==='diaper'){ev.kind=sheet.kind;}
+ if(sheet.type==='med'){ const m=S.meds.find(x=>x.id===sheet.medId); if(!m){ say(L.medWhich||'איזו תרופה?'); return; } ev.medId=m.id; ev.medName=m.name; }
  Store.addEvent(ev); closeSheet(); say(S.mode==='db'?L.savedBoth:L.saved);
 }
 
