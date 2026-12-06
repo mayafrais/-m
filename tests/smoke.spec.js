@@ -448,3 +448,82 @@ test('feedback request: shown once more to active users even after earlier close
   await expect(page.locator('.fb-home:not(.partner-home)')).toHaveCount(0);
   await expectNoErrors(page, errors, 'feedback request');
 });
+
+
+// Wake windows card on the "daily routine & sleep" page. The baby in the mock is about 6.5 months (window 2 to 3 hours).
+async function wakeCardAt(page, { time = '2026-12-07T10:00:00', sleepEndAgo = null, asleep = null, noBorn = false } = {}) {
+  await page.clock.install({ time: new Date(time) });
+  await page.addInitScript(([e, a, nb]) => { if (e != null) window.__sleepEndAgo = e; if (a != null) window.__asleepMins = a; if (nb) window.__noBorn = true; }, [sleepEndAgo, asleep, noBorn]);
+  const errors = await setup(page, { fresh: false });
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK }));
+  await page.goto('/#routine');
+  await page.waitForSelector('#view');
+  await page.waitForTimeout(400);
+  return errors;
+}
+
+test('wake windows: shortly after waking it says it is still early, with the recommended time range', async ({ page }) => {
+  const errors = await wakeCardAt(page, { sleepEndAgo: 30 });
+  const card = page.locator('section.ww');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('עוד מוקדם');
+  await expect(card).toContainText('מומלץ להשכיב בין');
+  await expect(card).toContainText('11:30');
+  await expect(card).toContainText('12:30');
+  await expect(card).toContainText('לא ייעוץ רפואי');
+  await expectNoErrors(page, errors, 'wake early');
+});
+
+test('wake windows: inside the window and after it, the message changes and stays calm', async ({ page }) => {
+  const errors = await wakeCardAt(page, { sleepEndAgo: 150 });
+  await expect(page.locator('section.ww')).toContainText('חלון ההירדמות');
+  await expectNoErrors(page, errors, 'wake in window');
+});
+
+test('wake windows: past the range it says to put the baby down soon', async ({ page }) => {
+  const errors = await wakeCardAt(page, { sleepEndAgo: 240 });
+  const card = page.locator('section.ww');
+  await expect(card).toContainText('כדאי להרדים בקרוב');
+  await expect(card).toContainText('קשה יותר להירדם');
+  await expectNoErrors(page, errors, 'wake late');
+});
+
+test('wake windows: while the baby sleeps it says so, at night it gives no nap window, with no data it explains', async ({ page }) => {
+  const errors = await wakeCardAt(page, { asleep: 40 });
+  await expect(page.locator('section.ww')).toContainText('ישן/ה עכשיו');
+  await expectNoErrors(page, errors, 'wake asleep');
+});
+
+test('wake windows: at night there is no nap window', async ({ page }) => {
+  const errors = await wakeCardAt(page, { time: '2026-12-07T21:00:00', sleepEndAgo: 30 });
+  const card = page.locator('section.ww');
+  await expect(card).toContainText('שעת ערב או לילה');
+  await expect(card).not.toContainText('מומלץ להשכיב בין');
+  await expectNoErrors(page, errors, 'wake night');
+});
+
+test('wake windows: without any sleep entry it explains how to get the window', async ({ page }) => {
+  const errors = await wakeCardAt(page, {});
+  await expect(page.locator('section.ww')).toContainText('עוד לא נרשמה שינה');
+  await expectNoErrors(page, errors, 'wake no data');
+});
+
+test('wake windows: without a date of birth it asks for one', async ({ page }) => {
+  const errors = await wakeCardAt(page, { sleepEndAgo: 30, noBorn: true });
+  await expect(page.locator('section.ww')).toContainText('תאריך לידה');
+  await expectNoErrors(page, errors, 'wake no born');
+});
+
+
+test('play ideas: the routine page shows age-based play ideas up to 12 months, and none after', async ({ page }) => {
+  const errors = await wakeCardAt(page, { sleepEndAgo: 30 });
+  const sec = page.locator('#view', { hasText: 'רעיונות למשחק והתפתחות' });
+  await expect(sec).toBeVisible();
+  await expect(page.locator('#view')).toContainText('מצביעים וקוראים בשם');
+  await expect(page.locator('#view')).toContainText('לא ייעוץ רפואי');
+  await page.locator('[data-act="rage"][data-v="3"]').click();
+  await expect(page.locator('#view')).toContainText('קוקו והחבא');
+  await page.locator('[data-act="rage"][data-v="4"]').click();
+  await expect(page.locator('#view')).not.toContainText('רעיונות למשחק והתפתחות');
+  await expectNoErrors(page, errors, 'play ideas');
+});

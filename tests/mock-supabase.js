@@ -7,6 +7,9 @@
  let events=[{id:'e1',baby:'b1',type:'feed',t:now-3600e3,data:{side:'L',mins:12},by_user:'u1'},
    {id:'e2',baby:'b1',type:'taste',t:now-86400e3,data:{food:'egg',liked:'yes',style:'mashed',reaction:true,reactionTypes:['rash'],note:'קצת אודם'},by_user:'u1'},
    {id:'e3',baby:'b1',type:'taste',t:now-2*86400e3,data:{food:'sweetpotato',liked:'meh'},by_user:'u2'}];
+ if(typeof window!=='undefined'&&window.__sleepEndAgo!=null) events.unshift({id:'es',baby:'b1',type:'sleep',t:now-(window.__sleepEndAgo+30)*60000,data:{mins:30},by_user:'u1'});
+ if(typeof window!=='undefined'&&window.__asleepMins!=null) state.sleep={b1:{start:now-window.__asleepMins*60000}};
+ if(typeof window!=='undefined'&&window.__noBorn) state.babies[0].born=null;
  let nextId=10;
  const merge=(a,b)=>{const r=Object.assign({},a);for(const k in b){const v=b[k];r[k]=(v&&typeof v==='object'&&!Array.isArray(v)&&r[k]&&typeof r[k]==='object')?merge(r[k],v):v;}return r;};
  function q(table){

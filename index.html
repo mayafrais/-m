@@ -396,6 +396,21 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--l
 .notice-card{background:var(--dawn-soft);color:var(--dawn-text);border:2px solid var(--dawn-text);gap:10px}
 .nc-t{margin:0;font-size:1.2rem}
 .nc-b{margin:0;white-space:pre-line}
+.ww{gap:10px}
+.ww-big{font-size:1.375rem;font-weight:700;line-height:1.3}
+.ww-range{font-size:1rem}
+.ww-track{position:relative;height:14px;border-radius:999px;background:var(--mist);overflow:hidden}
+.ww-zone{position:absolute;top:0;bottom:0;background:var(--dawn-soft);border-inline:2px solid var(--dawn)}
+.ww-fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--dusk);border-radius:999px;opacity:.85;transition:width .6s}
+.ww-main[data-st="in"] .ww-fill,.ww-main[data-st="late"] .ww-fill{background:var(--dawn)}
+.ww-main[data-st="late"] .ww-big{color:var(--dawn-text)}
+.ww-main{display:flex;flex-direction:column;gap:8px}
+.ww-msg{line-height:1.6}
+.ww-signs summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.ww-signs summary::after{content:"▾";font-size:.9em;opacity:.7}
+.ww-signs[open] summary::after{content:"▴"}
+.ww-note{margin-top:2px}
+@media (prefers-reduced-motion:reduce){.ww-fill{transition:none}}
 .push-card{background:var(--dawn-soft);color:var(--dawn-text);border:2px solid var(--dawn-text);gap:10px;align-items:center;text-align:center}
 .pc-top{display:flex;align-items:center;justify-content:center;gap:10px}
 .pc-ic{font-size:1.8rem}
@@ -1844,6 +1859,78 @@ const RKIND={feed:'🍼',sleep:'😴',play:'🧸',meal:'🥣',routine:'🛁',nig
 function routineIdx(b){ const m=ageMonths(b); if(m==null) return 0; const i=ROUTINES.findIndex(r=>m>=r[1]&&m<r[2]); return i<0?ROUTINES.length-1:i; }
 function devTabs(){ const he=S.lang==='he', ar=S.lang==='ar'; const items=[['dev',he?'לפי חודשים':ar?'حسب الأشهر':'By month'],['routine',he?'סדר יום ושינה':ar?'الروتين اليومي والنوم':'Daily routine & sleep'],['calm',he?'הרגעת תינוק':ar?'تهدئة الرضيع':'Calming your baby']];
  return '<nav class="seg-scroll ntabs" aria-label="'+esc(he?'התפתחות':ar?'النمو':'Development')+'">'+items.map(x=>'<a class="chip" href="#'+x[0]+'"'+(S.view===x[0]?' aria-current="page"':'')+'>'+esc(x[1])+'</a>').join('')+'</nav>'; }
+// play and development ideas by age group (index = ROUTINES index, up to 12 months). General ideas, not medical advice.
+const ACTS=[
+ [['👀','פנים מול פנים','מחזיקים את התינוק קרוב אל הפנים, כי בגיל הזה הוא רואה רק למרחקים קצרים. מדברים אליו, מחייכים ונותנים לו להכיר את הפנים שלכם.'],
+  ['🪞','מראה בטוחה','מניחים ליד התינוק מראה בטוחה שאינה מתנפצת, כדי שיסתכל על עצמו. כך הוא מתחיל לפתח תחושה של מי הוא.'],
+  ['🗣️','שיחה הלוך ושוב','מחקים את הקולות של התינוק וממתינים, ורואים כמה זמן הוא "מדבר" איתכם בחזרה.'],
+  ['🐣','זמן בטן','כמה דקות על הבטן, כשהתינוק ער ובהשגחה מלאה. זה מחזק את הצוואר, הכתפיים והגב.'],
+  ['🎠','מוביל או צעצוע צבעוני','מציבים צעצוע צבעוני במרחק של כ-20 עד 30 סנטימטר מהפנים, והתינוק מתבונן בו.'],
+  ['🎵','שירים ומוזיקה','שרים, מנגנים ורוקדים בעדינות עם התינוק על הידיים.']],
+ [['🧸','צעצוע לאחיזה','רעשן, ספר בד עם תמונות צבעוניות או צעצוע קל שקל להחזיק.'],
+  ['🪞','מראה וקולות','קרוב לגיל חצי שנה התינוקות נהנים ממראות ומחיקוי קולות. מסתכלים יחד במראה ומנופפים לשלום.'],
+  ['🐣','זמן בטן והתהפכות','ממשיכים בזמן בטן בהשגחה. בגיל הזה התינוק מתחיל להתהפך.'],
+  ['👄','חקירה בפה','אפשר לתת לתינוק לחקור בפה חפצים נקיים ובטוחים. לא נותנים חפצים קטנים שיכולים להיתקע בגרון.'],
+  ['🎶','שירים עם חזרות','שירים פשוטים עם משפטים שחוזרים. החזרה עוזרת לתינוק להקשיב וללמוד.']],
+ [['👆','מצביעים וקוראים בשם','בבית ובטיול מצביעים על דברים וקוראים להם בשם: מכונית, עץ, כלב.'],
+  ['🎶','שירים ומוזיקה','שרים ומנגנים לתינוק. אפשר להוסיף תנועות ידיים.'],
+  ['🪞','מראה על הרצפה','מניחים מראה בטוחה מול התינוק בזמן בטן או בישיבה.'],
+  ['🙈','הסתרה וגילוי','מכסים צעצוע בבד ומגלים אותו, ומשחקים קוקו.'],
+  ['📖','ספר קצר','מקריאים ספר קטן עם תמונות גדולות. הקראה עוזרת להבין שפה וצלילים.']],
+ [['🙈','קוקו והחבא','בגיל הזה התינוקות מתחילים ליהנות ממשחקי קוקו והחבא.'],
+  ['👏','מחיאות כפיים','מלמדים את התינוק למחוא כפיים.'],
+  ['🤲','"תן לי" ו"קח"','מדברים בהוראות פשוטות כמו "תן לי" ו"קח". התינוק מבין יותר ממה שהוא מסוגל להגיד.'],
+  ['🧱','מגדל קוביות','בונים מגדל קטן והתינוק מפיל אותו.'],
+  ['🐛','זחילה ודפדוף','מרחב בטוח לזחילה ולהליכה לאורך רהיטים, וספר עם דפים עבים לדפדוף.']]];
+const ACTALL=['קוראים ושרים לתינוק, מנגנים מוזיקה, רוקדים בעדינות ומחבקים הרבה','עד גיל 18 חודשים ממליצים לא לתת מסכים, חוץ משיחת וידאו עם המשפחה','משחקים כשהתינוק ער ורגוע, ועוצרים כשהוא מראה סימני עייפות'];
+function actSec(i){ const a=ACTS[i]; if(!a) return '';
+ return '<section class="section" style="gap:10px"><h2>🎈 רעיונות למשחק והתפתחות</h2><p class="small muted">כל המשחקים בהשגחה מלאה. אלה רק רעיונות: לא חייבים הכול, ולכל תינוק הקצב שלו. זה לא ייעוץ רפואי.</p><ol class="bedtime">'+a.map(x=>'<li><span class="ri" aria-hidden="true">'+x[0]+'</span><span class="section" style="gap:2px"><strong>'+esc(x[1])+'</strong><span class="small muted">'+esc(x[2])+'</span></span></li>').join('')+'</ol><h3 style="margin:8px 0 0;font-size:1rem">בכל גיל</h3><ul class="bul">'+ACTALL.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>'; }
+// ---------- wake windows card (general guidance, Hebrew only; not medical advice) ----------
+// [fromMonth, toMonth, minMinutes, maxMinutes]; ranges overlap Israeli and medical sources, shown to 18 months
+const WW=[[0,1,45,60],[1,3,60,90],[3,4,75,120],[4,6,90,150],[6,9,120,180],[9,12,180,240],[12,15,180,240],[15,18,240,300]];
+function wwRow(b){ const m=ageMonths(b); if(m==null) return null; return WW.find(r=>m>=r[0]&&m<r[1])||null; }
+function wwDur(m){ m=Math.round(m); if(m<60) return m+' דקות'; const h=Math.floor(m/60), r=m%60; const hs=h===1?'שעה':h===2?'שעתיים':h+' שעות'; return r?hs+' ו-'+r+' דקות':hs; }
+function wwClock(ms){ return new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}); }
+function wwState(el,mn,mx){ return el<mn?'early':el<=mx?'in':'late'; }
+const WW_TXT={early:'עדיין מוקדם. אפשר להמשיך לשחק ולהתכונן להשכבה.',in:'זה חלון ההירדמות. עכשיו טוב להתחיל להרדים.',late:'עבר הטווח הרגיל. כדאי להרדים בקרוב, כי קשה יותר להירדם כשהתינוק עייף מדי.'};
+const WW_LAB={early:'עוד מוקדם',in:'חלון ההירדמות',late:'כדאי להרדים בקרוב'};
+function wakeCard(b){
+ if(!b) return '';
+ const m=ageMonths(b);
+ const head=(extra)=>'<div class="between"><h2 style="font-size:1.125rem">⏰ חלון ההירדמות הבא</h2>'+(extra?'<span class="small muted">'+esc(extra)+'</span>':'')+'</div>';
+ const note='<p class="note ww-note">זו המלצה כללית בלבד ולא ייעוץ רפואי. כל תינוק שונה, והזמנים משתנים מיום ליום. לשאלות על שינה כדאי לפנות לרופא או לרופאת הילדים.</p>';
+ const wrap=(inner)=>'<section class="card ww" aria-label="חלון ההירדמות הבא">'+inner+note+'</section>';
+ if(m==null) return wrap(head('')+'<p>כדי לחשב חלון ערות לפי גיל, צריך תאריך לידה. אפשר להוסיף אותו במסך <a href="#family">משפחה והגדרות</a>.</p>');
+ if(m>=18) return '';
+ const row=wwRow(b); if(!row) return '';
+ const [,,mn,mx]=row, ageTxt='טווח רגיל בגיל הזה: '+wwDur(mn)+' עד '+wwDur(mx);
+ const sl=(S.family.sleep||{})[b.id];
+ if(sl){ return wrap(head('')+'<p class="ww-big" role="status">😴 '+esc(b.name||'')+' ישן/ה עכשיו</p><p class="muted">ישן/ה כבר <strong data-wws="'+sl.start+'">'+esc(wwDur((Date.now()-sl.start)/60000))+'</strong>. כשיתעורר/תתעורר ורושמים התעוררות, אחשב את החלון הבא.</p>'); }
+ const e=S.events.filter(x=>x.baby===b.id&&x.type==='sleep').sort((a,c)=>c.t-a.t)[0];
+ const wake=e?e.t+(e.mins||0)*60000:null;
+ if(!wake||Date.now()-wake>16*3600000||wake>Date.now()+60000) return wrap(head('')+'<p>עוד לא נרשמה שינה לאחרונה. כשתרשמו תנומה בעמוד <a href="#today">הנקה ומעקב</a>, אחשב כאן את חלון ההירדמות הבא.</p><p class="small muted">'+esc(ageTxt)+'</p>');
+ const hr=new Date().getHours();
+ if(hr>=19||hr<5) return wrap(head('')+'<p>זו שעת ערב או לילה. מתחילים את טקס השינה כשמופיעים סימני עייפות.</p><p class="small muted">'+esc(ageTxt)+'</p>');
+ const el=Math.max(0,Math.floor((Date.now()-wake)/60000)), st=wwState(el,mn,mx), total=mx*1.25;
+ const pct=Math.min(100,el/total*100), z0=mn/total*100, z1=Math.min(100,mx/total*100);
+ return wrap(head('')+
+  '<div class="ww-main" data-ww="'+wake+'" data-min="'+mn+'" data-max="'+mx+'" data-st="'+st+'"><p class="ww-big" role="status"><span data-ww-lab>'+esc(WW_LAB[st])+'</span></p>'+
+  '<p class="ww-range">מומלץ להשכיב בין <strong dir="ltr">'+esc(wwClock(wake+mn*60000))+'</strong> ל-<strong dir="ltr">'+esc(wwClock(wake+mx*60000))+'</strong></p>'+
+  '<div class="ww-track" aria-hidden="true"><span class="ww-zone" style="inset-inline-start:'+z0.toFixed(1)+'%;width:'+(z1-z0).toFixed(1)+'%"></span><span class="ww-fill" data-ww-fill style="width:'+pct.toFixed(1)+'%"></span></div>'+
+  '<p class="small muted">ער/ה כבר <strong data-ww-el>'+esc(wwDur(el))+'</strong>, מאז ההתעוררות ב-<span dir="ltr">'+esc(wwClock(wake))+'</span></p>'+
+  '<p class="ww-msg" data-ww-msg>'+esc(WW_TXT[st])+'</p></div>'+
+  '<p class="small muted">'+esc(ageTxt)+'</p>'+
+  '<details class="ww-signs"><summary>סימני עייפות</summary><p class="small">פיהוק, שפשוף עיניים, מצמוץ תכוף, מבט תקוע וירידה בפעילות. לכל תינוק יש סימנים משלו, וכדאי להתחיל להרדים כשמופיעים הסימנים הראשונים.</p></details>');
+}
+function wwTick(){
+ document.querySelectorAll('[data-ww]').forEach(el=>{ const w=+el.dataset.ww, mn=+el.dataset.min, mx=+el.dataset.max; const m=Math.max(0,Math.floor((Date.now()-w)/60000)), st=wwState(m,mn,mx);
+  const t=el.querySelector('[data-ww-el]'); if(t) t.textContent=wwDur(m);
+  const f=el.querySelector('[data-ww-fill]'); if(f) f.style.width=Math.min(100,m/(mx*1.25)*100).toFixed(1)+'%';
+  if(el.dataset.st!==st){ el.dataset.st=st; const l=el.querySelector('[data-ww-lab]'); if(l) l.textContent=WW_LAB[st]; const g=el.querySelector('[data-ww-msg]'); if(g) g.textContent=WW_TXT[st]; } });
+ document.querySelectorAll('[data-wws]').forEach(el=>{ el.textContent=wwDur((Date.now()-(+el.dataset.wws))/60000); });
+}
+setInterval(wwTick,20000);
+
 function viewRoutine(){
  const b=baby(); if(!b) return viewSetup();
  const auto=routineIdx(b), i=S.routineAge==null?auto:S.routineAge, r=ROUTINES[i];
@@ -1853,16 +1940,17 @@ function viewRoutine(){
  const L=(arr)=>'<ul class="bul">'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  return '<header class="section" style="gap:14px"><div class="between"><div class="section" style="gap:2px"><h1>סדר יום ושינה</h1><p class="muted small">'+esc(b.name)+'</p></div>'+statusPill()+'</div>'+babySwitch()+devTabs()+'</header>'+
  (S.lang!=='he'?'<p class="banner">'+esc(S.lang==='ar'?'هذا القسم بالعبرية حاليًا. الترجمة قادمة.':'This section is in Hebrew for now. A translation is on the way.')+'</p>':'')+
- '<div lang="he" dir="rtl" class="section" style="gap:20px">'+chips+
+ '<div lang="he" dir="rtl" class="section" style="gap:20px">'+wakeCard(b)+chips+
  '<section class="dark-card"><h2 style="font-size:1.375rem">'+esc(r[4])+'</h2><p style="line-height:1.7">'+esc(r[8])+'</p>'+facts+'</section>'+
  '<section class="section" style="gap:10px"><h2>דוגמה ליום</h2><p class="small muted">זו רק דוגמה. השעות זזות לפי התינוק שלכם, לפי שעת ההשכמה ולפי המעון.</p>'+rows+L(r[10])+'</section>'+
+ actSec(i)+
  '<section class="card"><h2>מתי מורידים תנומה</h2><div class="table-wrap" style="background:transparent"><table class="tbl"><thead><tr><th scope="col">מעבר</th><th scope="col">גיל נפוץ</th><th scope="col">מה משתנה</th></tr></thead><tbody>'+NAPDROP.map(x=>'<tr><th scope="row">'+esc(x[0])+'</th><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td></tr>').join('')+'</tbody></table></div>'+
   '<h3 style="margin:8px 0 0;font-size:1rem">סימנים שהגיע הזמן</h3>'+L(NAPSIGNS)+'<h3 style="margin:8px 0 0;font-size:1rem">איך עושים את המעבר</h3>'+L(NAPHOW)+'</section>'+
  '<section class="section" style="gap:10px"><h2>טקס ערב</h2><p class="small muted">20 עד 30 דקות, באותו סדר בכל ערב. מחקרים מראים שילדים עם טקס קבוע נרדמים מהר יותר וישנים טוב יותר.</p><ol class="bedtime">'+BEDTIME.map(x=>'<li><span class="ri" aria-hidden="true">'+x[0]+'</span><span class="section" style="gap:2px"><strong>'+esc(x[1])+'</strong>'+(x[2]?'<span class="small muted">'+esc(x[2])+'</span>':'')+'</span></li>').join('')+'</ol></section>'+
  '<section class="card"><h2>📚 ספרים ושירים</h2>'+L(BOOKS)+'</section>'+
  '<section class="card"><h2>שינה בטוחה</h2>'+L(SAFESLEEP)+'</section>'+
  '</div>'+shareLink('dev')+
- '<p class="note">מבוסס על מקורות ישראליים: מדריך השינה של מכבי שירותי בריאות ומידע של יועצות הנקה ושינה מוסמכות, ובנוסף על המלצות AASM ו-AAP לשינה בטוחה. הדוגמאות כלליות: כל תינוק שונה, ואין צורך להיצמד לשעון.</p>';
+ '<p class="note">מבוסס על מקורות ישראליים: מדריך השינה של מכבי שירותי בריאות ומידע של יועצות הנקה ושינה מוסמכות, ובנוסף על המלצות AASM ו-AAP לשינה בטוחה. רעיונות המשחק מבוססים על CDC, AAP ומכבי שירותי בריאות. הדוגמאות כלליות: כל תינוק שונה, ואין צורך להיצמד לשעון.</p>';
 }
 
 // ---------- calming techniques & pacifier (Hebrew) ----------
