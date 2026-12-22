@@ -1512,17 +1512,17 @@ const HT={
 function statusPill(){ const L=t(); if(S.mode==='db') return ''; const status=S.mode==='local'?esc(L.local):esc(L.connecting); return '<a class="pill" href="#family" aria-label="'+esc(L.familyLink)+'">'+status+'</a>'; }
 // ---------- first step after signup: shown on Home until the family logs anything ----------
 const FS={he:{t:'צעד ראשון: מה קרה עכשיו?',h:'נגיעה אחת וזה נשמר, בלי טפסים. השעה נרשמת לבד.',age:(m)=>m==null?'':m<1?'מותאם לשבועות הראשונים':'מותאם לגיל '+m+' חודשים',
-  feed:'הנקה',bottle:'בקבוק',taste:'טעימה',sleep:'שינה',diaper:'חיתול',side:'מאיזה צד?',ml:'כמה מ״ל?',other:'אחר',kind:'איזה חיתול?',back:'חזרה',
+  feed:'הנקה',bottle:'בקבוק',taste:'טעימה',sleep:'שינה',diaper:'חיתול',side:'מאיזה צד?',when:'מתחילה עכשיו, או שכבר סיימת?',slept:'נרדם עכשיו, או שכבר התעורר?',nowFeed:'מתחילה עכשיו',nowSleep:'נרדם עכשיו',done:(n)=>n+' דק׳',doneFeed:'כבר סיימתי, אחרי:',doneSleep:'כבר התעורר, אחרי:',month:(m)=>'מה קורה בגיל '+m+' חודשים',ml:'כמה מ״ל?',other:'אחר',kind:'איזה חיתול?',back:'חזרה',
   past:'קרה מוקדם יותר? לבחירת שעה',pump:'רישום שאיבה',skip:'אחר כך',tip:'הטיימר רץ. בסיום לוחצים "סיום"',tasteTip:'בחרו מאכל מהרשימה כדי לרשום טעימה',
   nT:'עוד לא נרשם כלום',nH:'הרישום הראשון לוקח 5 שניות',nBtn:'לרשום עכשיו',
   ok:'🎉 נשמר!',started:'⏱ הטיימר רץ. הרישום יישמר כשתסיימי',at:(x,h)=>x+' ב-'+h,invite:'להזמין את בן/בת הזוג',close:'סגירה'},
  en:{t:'First step: what just happened?',h:'One tap and it’s saved, no forms. The time is logged automatically.',age:(m)=>m==null?'':m<1?'Matched to the first weeks':'Matched to '+m+' months',
-  feed:'Breastfeed',bottle:'Bottle',taste:'Tasting',sleep:'Sleep',diaper:'Diaper',side:'Which side?',ml:'How many ml?',other:'Other',kind:'Which diaper?',back:'Back',
+  feed:'Breastfeed',bottle:'Bottle',taste:'Tasting',sleep:'Sleep',diaper:'Diaper',side:'Which side?',when:'Starting now, or already done?',slept:'Just fell asleep, or already awake?',nowFeed:'Starting now',nowSleep:'Asleep now',done:(n)=>n+' min',doneFeed:'Already finished, after:',doneSleep:'Already awake, after:',month:(m)=>'What happens at '+m+' months',ml:'How many ml?',other:'Other',kind:'Which diaper?',back:'Back',
   past:'Happened earlier? Pick a time',pump:'Log pumping',skip:'Later',tip:'The timer is running. Tap "Finish" when done',tasteTip:'Pick a food from the list to log a tasting',
   nT:'Nothing logged yet',nH:'The first entry takes 5 seconds',nBtn:'Log now',
   ok:'🎉 Saved!',started:'⏱ The timer is running. It will be saved when you finish',at:(x,h)=>x+' at '+h,invite:'Invite your partner',close:'Close'},
  ar:{t:'الخطوة الأولى: ماذا حدث الآن؟',h:'لمسة واحدة ويُحفظ، بلا نماذج. الوقت يُسجَّل تلقائيًا.',age:(m)=>m==null?'':m<1?'مناسب للأسابيع الأولى':'مناسب لعمر '+m+' أشهر',
-  feed:'رضاعة',bottle:'زجاجة',taste:'تذوّق',sleep:'نوم',diaper:'حفاض',side:'من أي جهة؟',ml:'كم مل؟',other:'غير ذلك',kind:'أي حفاض؟',back:'رجوع',
+  feed:'رضاعة',bottle:'زجاجة',taste:'تذوّق',sleep:'نوم',diaper:'حفاض',side:'من أي جهة؟',when:'تبدئين الآن أم انتهيتِ؟',slept:'نام الآن أم استيقظ؟',nowFeed:'أبدأ الآن',nowSleep:'نام الآن',done:(n)=>n+' دقيقة',doneFeed:'انتهيتُ بعد:',doneSleep:'استيقظ بعد:',month:(m)=>'ماذا يحدث في عمر '+m+' أشهر',ml:'كم مل؟',other:'غير ذلك',kind:'أي حفاض؟',back:'رجوع',
   past:'حدث قبل ذلك؟ اختاري الوقت',pump:'تسجيل شفط',skip:'لاحقًا',tip:'المؤقت يعمل. اضغطي «إنهاء» عند الانتهاء',tasteTip:'اختاري طعامًا من القائمة لتسجيل التذوّق',
   nT:'لم يُسجَّل شيء بعد',nH:'التسجيل الأول يستغرق 5 ثوانٍ',nBtn:'سجّلي الآن',
   ok:'🎉 تم الحفظ!',started:'⏱ المؤقت يعمل. سيُحفظ التسجيل عند الانتهاء',at:(x,h)=>x+' في '+h,invite:'دعوة الشريك',close:'إغلاق'}};
@@ -1539,19 +1539,21 @@ function firstStepCard(){
   if(days.indexOf(td)<0){ if(days.length>=3) return ''; days.push(td); ls.set('gp-first-nudge',days); }
   return '<div class="fs-nudge" role="region" aria-label="'+esc(F.nT)+'"><span class="fs-nudge-ic" aria-hidden="true">⏱️</span><div class="fs-nudge-tx"><b>'+esc(F.nT)+'</b><span>'+esc(F.nH)+'</span></div><button type="button" class="fs-nudge-btn" data-act="firststep" data-v="again">'+esc(F.nBtn)+'</button></div>';
  }
- const m=b?ageMonths(b):null, mo=m==null?null:Math.floor(m), older=m!=null&&m>=6;
- const q=(v,ic,label)=>'<button type="button" class="fs-q'+(fsPick===v?' on':'')+'" data-act="firststep" data-v="'+v+'" aria-expanded="'+(fsPick===v)+'"><span class="fs-q-ic" aria-hidden="true">'+ic+'</span>'+esc(label)+'</button>';
+ const m=b?ageMonths(b):null, mo=m==null?null:Math.floor(m), older=m!=null&&m>=6, mid=m!=null&&m>=3&&m<6;
+ const q=(v,ic,label)=>'<button type="button" class="fs-q'+(String(fsPick||'').split(':')[0]===v?' on':'')+'" data-act="firststep" data-v="'+v+'" aria-expanded="'+(String(fsPick||'').split(':')[0]===v)+'"><span class="fs-q-ic" aria-hidden="true">'+ic+'</span>'+esc(label)+'</button>';
  const chip=(v,label)=>'<button type="button" class="fs-chip" data-act="firststep" data-v="'+v+'">'+esc(label)+'</button>';
  let pick='';
  if(fsPick==='feed') pick='<p class="fs-ask">'+esc(F.side)+'</p><div class="fs-chips">'+chip('feed:R',L.right)+chip('feed:L',L.left)+'</div>';
+ else if(fsPick==='feed:R'||fsPick==='feed:L') pick='<p class="fs-ask">'+esc(F.when)+'</p><div class="fs-chips">'+chip(fsPick+':go',F.nowFeed)+'</div><p class="fs-ask">'+esc(F.doneFeed)+'</p><div class="fs-chips">'+[5,10,15,20].map(n=>chip(fsPick+':'+n,F.done(n))).join('')+'</div>';
+ else if(fsPick==='sleep') pick='<p class="fs-ask">'+esc(F.slept)+'</p><div class="fs-chips">'+chip('sleep:go',F.nowSleep)+'</div><p class="fs-ask">'+esc(F.doneSleep)+'</p><div class="fs-chips">'+[30,45,60,90].map(n=>chip('sleep:'+n,F.done(n))).join('')+'</div>';
  else if(fsPick==='bottle') pick='<p class="fs-ask">'+esc(F.ml)+'</p><div class="fs-chips">'+[60,90,120,150].map(n=>chip('bottle:'+n,n+' '+L.ml)).join('')+chip('bottle:other',F.other)+'</div>';
  else if(fsPick==='diaper') pick='<p class="fs-ask">'+esc(F.kind)+'</p><div class="fs-chips">'+chip('diaper:wet',L.kinds.wet)+chip('diaper:dirty',L.kinds.dirty)+chip('diaper:both',L.kinds.both)+'</div>';
  const ag=F.age(mo);
  return '<section class="card first-step" aria-labelledby="fs-h">'+(ag?'<span class="badge">'+esc(ag)+'</span>':'')+'<h2 id="fs-h">'+esc(F.t)+'</h2><p class="muted">'+esc(F.h)+'</p>'+
-  '<div class="fs-quick">'+q('feed','🤱',F.feed)+(older?q('taste','🥕',F.taste):q('bottle','🍼',F.bottle))+q('sleep','😴',F.sleep)+q('diaper','🧷',F.diaper)+'</div>'+
+  '<div class="fs-quick">'+(mid?q('sleep','😴',F.sleep):'')+q('feed','🤱',F.feed)+(older?q('taste','🥕',F.taste):q('bottle','🍼',F.bottle))+(mid?'':q('sleep','😴',F.sleep))+q('diaper','🧷',F.diaper)+'</div>'+
   (pick?'<div class="fs-pick">'+pick+'</div>':'')+
   '<p class="fs-sample small muted"><span>'+esc((HD[S.lang]||HD.he).sample)+'</span> <b>'+esc(L.daySum(5,0,0,4,homeHours(130)))+'</b></p>'+
-  '<div class="fs-links"><button type="button" class="link" data-act="firststep" data-v="past">'+esc(F.past)+'</button><button type="button" class="link" data-act="firststep" data-v="pump">'+esc(F.pump)+'</button><button type="button" class="link muted" data-act="firststep" data-v="skip">'+esc(F.skip)+'</button></div></section>';
+  '<div class="fs-links">'+(mid?'<button type="button" class="link" data-act="firststep" data-v="month">'+esc(F.month(mo))+'</button>':'')+'<button type="button" class="link" data-act="firststep" data-v="past">'+esc(F.past)+'</button><button type="button" class="link" data-act="firststep" data-v="pump">'+esc(F.pump)+'</button><button type="button" class="link muted" data-act="firststep" data-v="skip">'+esc(F.skip)+'</button></div></section>';
 }
 // "Saved!" moment after the very first entry on this device
 function fsHm(tm){ const d=new Date(tm); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
@@ -2716,15 +2718,19 @@ document.addEventListener('click',e=>{
  if(a==='newlookok'||a==='newlookfb'){ ls.set('gp-newlook',true); if(a==='newlookfb') location.hash='feedback'; render(); return; }
  if(a==='logq'){ buzz(8); openSheet({mode:'q',type:'q',focus:el.dataset.v||''}); return; }
  if(a==='past'){ openSheet({mode:'past',type:'feed',when:15}); return; }
- if(a==='firststep'){ const v=el.dataset.v, F=FS[S.lang]||FS.he, L=t(), [k,x]=String(v).split(':');
+ if(a==='firststep'){ const v=el.dataset.v, F=FS[S.lang]||FS.he, L=t(), [k,x,y]=String(v).split(':');
   try{ Usage.add('view',{screen:'firststep:'+v}); }catch(e){}
   if(v==='skip'){ fsPick=null; ls.set('gp-first-skip','1'); render(); return; }
   if(v==='again'){ ls.set('gp-first-skip',''); fsPick=null; render(); const c=document.querySelector('.first-step'); if(c) c.scrollIntoView({block:'center'}); return; }
   if(v==='pump'){ openSheet({mode:'now',type:'pump'}); return; }
-  if(v==='past'){ openSheet({mode:'past',type:fsPick&&fsPick!=='taste'?fsPick:'feed',when:15}); return; }
-  if(!x&&(k==='feed'||k==='bottle'||k==='diaper')){ fsPick=fsPick===k?null:k; render(); const f=document.querySelector('.fs-chip'); if(f) f.focus({preventScroll:true}); return; }
+  if(v==='past'){ openSheet({mode:'past',type:fsPick&&fsPick!=='taste'?String(fsPick).split(':')[0]:'feed',when:15}); return; }
+  if(v==='month'){ fsPick=null; location.hash='#dev'; return; }
+  if((!x&&(k==='feed'||k==='bottle'||k==='diaper'||k==='sleep'))||(k==='feed'&&x&&!y)){ fsPick=x?v:(String(fsPick||'').split(':')[0]===k?null:k); render(); const f=document.querySelector('.fs-chip'); if(f) f.focus({preventScroll:true}); return; }
   if(k==='taste'){ fsPick=null; location.hash='#foods'; setTimeout(()=>say(F.tasteTip),150); return; }
   const now=Date.now(); fsPick=null;
+  // already finished: save a full entry now, instead of a timer that may never be stopped
+  if(k==='feed'&&+y){ Store.addEvent({baby:b.id,type:'feed',t:now-y*60000,mins:+y,side:x,last:x,past:true}); return; }
+  if(k==='sleep'&&+x){ Store.addEvent({baby:b.id,type:'sleep',t:now-x*60000,mins:+x,past:true}); return; }
   if(k==='sleep'){ Store.fam({sleep:{[b.id]:{start:now,by:S.me||null}}}); fsCelebrate(F.started); render(); return; }
   if(k==='feed'){ Store.fam({active:{[b.id]:{side:x,start:now,by:S.me||null,first:x}}}); Push.schedule(b.id,now); fsCelebrate(F.started);
    if(location.hash!=='#today') location.hash='#today';

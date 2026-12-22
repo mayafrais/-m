@@ -305,6 +305,7 @@ test('running timer: a big bar on home, one tap saves the sleep, and the message
   await page.goto('/#home');
   await expect(page.locator('.timer-bar')).toHaveCount(0);
   await page.locator('[data-act="firststep"][data-v="sleep"]').click();
+  await page.locator('[data-act="firststep"][data-v="sleep:go"]').click();
   await expect(page.locator('#fs-toast')).toContainText('הטיימר רץ');
   await expect(page.locator('#fs-toast')).not.toContainText('נשמר');
   const bar = page.locator('.timer-bar');
@@ -322,6 +323,7 @@ test('forgotten timer: "I finished earlier" lets her pick how long ago, and save
   await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_EMPTY }));
   await page.goto('/#home');
   await page.locator('[data-act="firststep"][data-v="sleep"]').click();
+  await page.locator('[data-act="firststep"][data-v="sleep:go"]').click();
   const bar = page.locator('.timer-bar');
   await expect(bar).toBeVisible();
   await expect(bar.locator('.tb-ago')).toHaveCount(0);
@@ -400,6 +402,7 @@ test('timer reminder: asked on the nursing page (not on home), turning it on sho
   await page.goto('/#home');
   await page.locator('[data-act="firststep"][data-v="feed"]').click();
   await page.locator('[data-act="firststep"][data-v="feed:L"]').click();
+  await page.locator('[data-act="firststep"][data-v="feed:L:go"]').click();
   await expect(page).toHaveURL(/#today/);
   const feed = page.locator('section.feed');
   await expect(page.locator('section.push-card')).toBeVisible();
@@ -589,3 +592,29 @@ test('new look message: the feedback button opens the feedback form and closes t
   await expect(page.locator('.newlook')).toHaveCount(0);
   await expectNoErrors(page, errors, 'new look feedback');
 });
+
+for (const [name, taps, type, mins] of [['feed', ['feed', 'feed:R', 'feed:R:10'], 'feed', 10], ['sleep', ['sleep', 'sleep:45'], 'sleep', 45]])
+  test('first entry: "already finished" ' + name + ' is saved at once, with no timer left running', async ({ page }) => {
+    const errors = await setup(page, { fresh: false });
+    await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_EMPTY }));
+    await page.goto('/#home');
+    for (const v of taps) await page.locator(`[data-act="firststep"][data-v="${v}"]`).click();
+    await expect(page.locator('#fs-toast')).toBeVisible();
+    const ev = await page.evaluate(() => window.__events());
+    expect(ev.length).toBe(1); expect(ev[0].type).toBe(type); expect(ev[0].data.mins).toBe(mins);
+    await expect(page.locator('.timer-bar')).toHaveCount(0);
+    await expect(page.locator('.first-step')).toHaveCount(0);
+    await expectNoErrors(page, errors, 'finished ' + name);
+  });
+
+for (const lang of ['he', 'en', 'ar'])
+  test('first entry at 4 months (' + lang + '): sleep comes first and there is a link to the month', async ({ page }) => {
+    const errors = await setup(page, { fresh: false, lang });
+    const born = new Date(Date.now() - 130 * 864e5).toISOString().slice(0, 10);
+    await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_EMPTY.replace(/name:'מאיה',born\}/, "name:'מאיה',born:'" + born + "'}") }));
+    await page.goto('/#home');
+    await expect(page.locator('.fs-q').first()).toHaveAttribute('data-v', 'sleep');
+    await page.locator('[data-act="firststep"][data-v="month"]').click();
+    await expect(page).toHaveURL(/#dev/);
+    await expectNoErrors(page, errors, 'month link ' + lang);
+  });
