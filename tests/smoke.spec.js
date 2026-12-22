@@ -527,3 +527,65 @@ test('play ideas: the routine page shows age-based play ideas up to 12 months, a
   await expect(page.locator('#view')).not.toContainText('רעיונות למשחק והתפתחות');
   await expectNoErrors(page, errors, 'play ideas');
 });
+
+test('quick log: the + button saves a diaper in one tap, and undo removes it', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  await page.goto('/#home');
+  const before = await page.evaluate(() => window.__events().length);
+  await page.locator('.plus').click();
+  await page.locator('#sheet-root [data-v="diaper:wet"]').click();
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__events().length)).toBe(before + 1);
+  await page.locator('#toast button').click();
+  await expect.poll(() => page.evaluate(() => window.__events().length)).toBe(before);
+  await expectNoErrors(page, errors, 'quick log and undo');
+});
+
+test('quick log: leaving the screen closes the sheet and the page can scroll again', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  await page.goto('/#home');
+  await page.locator('.plus').click();
+  await expect(page.locator('#sheet-root .sheet')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#foods'; });
+  await expect(page.locator('#sheet-root .sheet')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.classList.contains('locked'))).toBe(false);
+  await expectNoErrors(page, errors, 'sheet closes on navigation');
+});
+
+test('night mode: the moon button switches the display and it is remembered', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  await page.goto('/#home');
+  await page.locator('.tbtn[data-act="theme"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expectNoErrors(page, errors, 'night mode');
+});
+
+test('new look message: shown once to families with older entries, never to new ones', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  await page.goto('/#home');
+  const old = MOCK.replace('let events=[', "let events=[{id:'old1',baby:'b1',type:'diaper',t:Date.parse('2026-12-01T10:00:00+02:00'),data:{kind:'wet'},by_user:'u1'},");
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: old }));
+  await page.reload();
+  await expect(page.locator('.newlook')).toBeVisible();
+  await page.locator('[data-act="newlookok"]').click();
+  await expect(page.locator('.newlook')).toHaveCount(0);
+  await page.reload();
+  await page.waitForSelector('.dial');
+  await expect(page.locator('.newlook')).toHaveCount(0);
+  await expectNoErrors(page, errors, 'new look message');
+});
+
+test('new look message: the feedback button opens the feedback form and closes the message', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  const old = MOCK.replace('let events=[', "let events=[{id:'old1',baby:'b1',type:'diaper',t:Date.parse('2026-12-01T10:00:00+02:00'),data:{kind:'wet'},by_user:'u1'},");
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: old }));
+  await page.goto('/#home');
+  await page.locator('[data-act="newlookfb"]').click();
+  await expect(page.locator('.fb-star').first()).toBeVisible();
+  await page.goto('/#home');
+  await expect(page.locator('.dial')).toBeVisible();
+  await expect(page.locator('.newlook')).toHaveCount(0);
+  await expectNoErrors(page, errors, 'new look feedback');
+});
