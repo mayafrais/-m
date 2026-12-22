@@ -640,12 +640,12 @@ function toast(msg,undo){ let el=document.getElementById('toast'); if(el) el.rem
  clearTimeout(toast.t); toast.t=setTimeout(()=>el.remove(),undo?6000:2200); }
 function savedToast(ev,u){ buzz(12); const e=Object.assign({},ev); toast(evText(e)+' · '+hhmm(e.t),()=>{ u.cancel=true; const x=S.events.find(z=>z.id===u.rid||z.pid===u.rid); if(x) Store.delEvent(x.id); if(u.done&&(!x||String(x.id).startsWith('tmp'))) u.drop(); }); }
 // one-time "new look" message for families who already use the app; new families never see it
-const NL={he:{t:'היי, יש לנו עיצוב חדש',b:'כל הרישומים שלכם נשמרו ונמצאים במקום. מה השתנה:',l:[['plus','כפתור הפלוס רושם הנקה, חיתול או בקבוק מכל מסך'],['moon','הירח למעלה מעביר למצב לילה'],['guide','המדריכים מחכים בהנקה, תחת "מדריכים"']],ok:'הבנתי, תודה'},
- en:{t:'Hi, we have a new look',b:'All your entries are saved and right where they were. What changed:',l:[['plus','The plus button logs a feed, diaper or bottle from any screen'],['moon','The moon at the top switches to night mode'],['guide','The guides are in Feeding, under "Guides"']],ok:'Got it, thanks'},
- ar:{t:'مرحبًا، لدينا تصميم جديد',b:'كل تسجيلاتكم محفوظة وفي مكانها. ما الذي تغيّر:',l:[['plus','زر الزائد يسجّل رضعة أو حفاضًا أو زجاجة من أي شاشة'],['moon','القمر في الأعلى ينقلكم إلى الوضع الليلي'],['guide','الأدلة موجودة في قسم الرضاعة، تحت «أدلة»']],ok:'فهمت، شكرًا'}};
+const NL={he:{t:'היי, יש לנו עיצוב חדש',b:'כל הרישומים שלכם נשמרו ונמצאים במקום. מה השתנה:',l:[['plus','כפתור הפלוס רושם הנקה, חיתול או בקבוק מכל מסך'],['moon','הירח למעלה מעביר למצב לילה'],['guide','כל מדריכי ההנקה (אחיזה, שאיבה, מוצץ ועוד) נמצאים עכשיו במסך הנקה, בכפתור "מדריכים"']],q:'נשמח לשמוע מה דעתכם על האפליקציה.',fb:'לכתיבת משוב',ok:'הבנתי, תודה'},
+ en:{t:'Hi, we have a new look',b:'All your entries are saved and right where they were. What changed:',l:[['plus','The plus button logs a feed, diaper or bottle from any screen'],['moon','The moon at the top switches to night mode'],['guide','All the breastfeeding guides (latch, pumping, pacifier and more) are now in Feeding, under the "Guides" button']],q:'We’d love to hear what you think of the app.',fb:'Write feedback',ok:'Got it, thanks'},
+ ar:{t:'مرحبًا، لدينا تصميم جديد',b:'كل تسجيلاتكم محفوظة وفي مكانها. ما الذي تغيّر:',l:[['plus','زر الزائد يسجّل رضعة أو حفاضًا أو زجاجة من أي شاشة'],['moon','القمر في الأعلى ينقلكم إلى الوضع الليلي'],['guide','كل أدلة الرضاعة (الالتقام والشفط واللهاية وغيرها) موجودة الآن في شاشة الرضاعة، في زر «أدلة»']],q:'يسعدنا أن نسمع رأيكم في التطبيق.',fb:'كتابة ملاحظات',ok:'فهمت، شكرًا'}};
 function newLookCard(){ if(!S.ready||S.mode!=='db'||ls.get('gp-newlook',false)) return '';
  if(!(S.events||[]).some(e=>e.t<NEWLOOK_AT)) return '';
- const X=NL[S.lang]||NL.he; return '<section class="card newlook" aria-labelledby="nl-h"><h2 id="nl-h">'+esc(X.t)+'</h2><p>'+esc(X.b)+'</p><ul>'+X.l.map(x=>'<li><span class="opt-ic">'+IC[x[0]]+'</span><span>'+esc(x[1])+'</span></li>').join('')+'</ul><button type="button" class="btn block" data-act="newlookok">'+esc(X.ok)+'</button></section>'; }
+ const X=NL[S.lang]||NL.he; return '<section class="card newlook" aria-labelledby="nl-h"><h2 id="nl-h">'+esc(X.t)+'</h2><p>'+esc(X.b)+'</p><ul>'+X.l.map(x=>'<li><span class="opt-ic">'+IC[x[0]]+'</span><span>'+esc(x[1])+'</span></li>').join('')+'</ul><p>'+esc(X.q)+'</p><button type="button" class="btn block" data-act="newlookfb">'+esc(X.fb)+'</button><button type="button" class="btn ghost block" data-act="newlookok">'+esc(X.ok)+'</button></section>'; }
 function themeNow(){ if(S.theme!=='auto') return S.theme; const h=new Date().getHours(); return h>=20||h<6?'dark':'light'; }
 function isDark(){ const m=themeNow(); if(m==='system'){ try{ return matchMedia('(prefers-color-scheme:dark)').matches; }catch(e){ return false; } } return m==='dark'; }
 const durTxt=m=>{ m=Math.max(0,Math.floor(m)); return m<60?String(m):Math.floor(m/60)+':'+pad(m%60); };
@@ -2713,7 +2713,7 @@ document.addEventListener('click',e=>{
  if(a==='feedstyle'){ Store.fam({prefs:{feedingStyle:el.dataset.v}}); S.foodStyle=null; say(L.saved); return; }
  if(a==='fcat'){ S.foodCat=el.dataset.v; render(); return; }
  if(a==='recipe'){ const i=el.dataset.i; S.openRecipe=S.openRecipe===i?null:i; render(); return; }
- if(a==='newlookok'){ ls.set('gp-newlook',true); render(); return; }
+ if(a==='newlookok'||a==='newlookfb'){ ls.set('gp-newlook',true); if(a==='newlookfb') location.hash='feedback'; render(); return; }
  if(a==='logq'){ buzz(8); openSheet({mode:'q',type:'q',focus:el.dataset.v||''}); return; }
  if(a==='past'){ openSheet({mode:'past',type:'feed',when:15}); return; }
  if(a==='firststep'){ const v=el.dataset.v, F=FS[S.lang]||FS.he, L=t(), [k,x]=String(v).split(':');

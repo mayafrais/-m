@@ -576,3 +576,16 @@ test('new look message: shown once to families with older entries, never to new 
   await expect(page.locator('.newlook')).toHaveCount(0);
   await expectNoErrors(page, errors, 'new look message');
 });
+
+test('new look message: the feedback button opens the feedback form and closes the message', async ({ page }) => {
+  const errors = await setup(page, { fresh: false });
+  const old = MOCK.replace('let events=[', "let events=[{id:'old1',baby:'b1',type:'diaper',t:Date.parse('2026-12-01T10:00:00+02:00'),data:{kind:'wet'},by_user:'u1'},");
+  await page.route('**/vendor/sb/supabase.js', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: old }));
+  await page.goto('/#home');
+  await page.locator('[data-act="newlookfb"]').click();
+  await expect(page.locator('.fb-star').first()).toBeVisible();
+  await page.goto('/#home');
+  await expect(page.locator('.dial')).toBeVisible();
+  await expect(page.locator('.newlook')).toHaveCount(0);
+  await expectNoErrors(page, errors, 'new look feedback');
+});
